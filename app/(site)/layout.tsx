@@ -15,9 +15,14 @@ export default async function SiteLayout({
         siteName={settings.siteName}
         announcement={settings.announcement}
         social={socialValues(settings)}
+        socialVisible={settings.socialVisible}
       />
       <main className="flex-1">{children}</main>
-      <Footer siteName={settings.siteName} />
+      <Footer
+        siteName={settings.siteName}
+        social={socialValues(settings)}
+        socialVisible={settings.socialVisible}
+      />
     </div>
   );
 }

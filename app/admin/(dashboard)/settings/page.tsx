@@ -112,16 +112,33 @@ export default async function AdminSettingsPage({
           </div>
 
           <div className="sm:col-span-2">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
               Social links
             </p>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <p className="mt-1 text-sm text-slate-500">
+              Turn a platform on to show its icon publicly. A platform is
+              public only when it is on and has a valid URL.
+            </p>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
               {socialPlatforms.map((platform) => (
-                <Field
+                <div
                   key={platform.key}
-                  label={`${platform.label} URL`}
-                  htmlFor={platform.key}
+                  className="rounded-xl border border-cream-200 bg-white/70 p-3"
                 >
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <span className="text-sm font-bold text-slate-800">
+                      {platform.label}
+                    </span>
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-600">
+                      <input
+                        type="checkbox"
+                        name={`visible_${platform.key}`}
+                        defaultChecked={settings.socialVisible[platform.key]}
+                        className="h-4 w-4 rounded border-cream-300 text-brand-500 focus:ring-brand-200"
+                      />
+                      {settings.socialVisible[platform.key] ? "On" : "Off"}
+                    </label>
+                  </div>
                   <input
                     id={platform.key}
                     name={platform.key}
@@ -138,7 +155,7 @@ export default async function AdminSettingsPage({
                     }
                     className={inputClass}
                   />
-                </Field>
+                </div>
               ))}
             </div>
           </div>
@@ -153,8 +170,7 @@ export default async function AdminSettingsPage({
         <InfoNote>
           Settings are stored in a local configuration file and override the
           environment defaults. Environment variables and database tables are
-          not modified. Empty fields hide that platform&apos;s icon on the
-          public site.
+          not modified.
         </InfoNote>
       </div>
 

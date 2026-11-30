@@ -18,6 +18,24 @@ export const socialLinks = {
 
 export type SocialPlatform = keyof typeof socialLinks;
 
+export type SocialVisibility = Record<SocialPlatform, boolean>;
+
+export const allSocialVisible: SocialVisibility = {
+  whatsapp: true,
+  instagram: true,
+  facebook: true,
+  telegram: true,
+  youtube: true,
+  tiktok: true,
+  linkedin: true,
+  x: true,
+  pinterest: true,
+  discord: true,
+  github: true,
+  snapchat: true,
+  threads: true,
+};
+
 export const socialPlatforms: {
   key: SocialPlatform;
   label: string;

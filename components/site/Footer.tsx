@@ -1,4 +1,12 @@
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
+import {
+  allSocialVisible,
+  emptySocialLinks,
+  socialPlatforms,
+  type SocialLinkMap,
+  type SocialVisibility,
+} from "@/lib/config/social";
 
 const COLUMNS = [
   {
@@ -27,7 +35,19 @@ const COLUMNS = [
   },
 ];
 
-export function Footer({ siteName = "BBA/BCA Wallah" }: { siteName?: string }) {
+export function Footer({
+  siteName = "BBA/BCA Wallah",
+  social = emptySocialLinks,
+  socialVisible = allSocialVisible,
+}: {
+  siteName?: string;
+  social?: SocialLinkMap;
+  socialVisible?: SocialVisibility;
+}) {
+  const visibleSocial = socialPlatforms.filter(
+    (platform) => socialVisible[platform.key] && social[platform.key],
+  );
+
   return (
     <footer className="border-t border-cream-200 bg-cream-100/60">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
@@ -44,6 +64,23 @@ export function Footer({ siteName = "BBA/BCA Wallah" }: { siteName?: string }) {
             Academic resources, placement and internship updates for JUT BBA
             &amp; BCA students.
           </p>
+          {visibleSocial.length > 0 ? (
+            <div className="mt-5 flex flex-wrap items-center gap-1.5">
+              {visibleSocial.map((platform) => (
+                <a
+                  key={platform.key}
+                  href={social[platform.key]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={platform.label}
+                  title={platform.label}
+                  className="grid h-9 w-9 place-items-center rounded-lg border border-cream-300 bg-white/70 text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700"
+                >
+                  <Icon name={platform.key} size={18} />
+                </a>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         {COLUMNS.map((column) => (

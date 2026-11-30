@@ -4,7 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
-import { emptySocialLinks, type SocialLinkMap } from "@/lib/config/social";
+import {
+  allSocialVisible,
+  emptySocialLinks,
+  type SocialLinkMap,
+  type SocialVisibility,
+} from "@/lib/config/social";
 import { Icon } from "@/components/ui/Icon";
 
 const NAV_LINKS = [
@@ -25,17 +30,23 @@ export function Header({
   siteName = "BBA/BCA Wallah",
   announcement = "Independent student project for JUT BBA & BCA students — free.",
   social = emptySocialLinks,
+  socialVisible = allSocialVisible,
 }: {
   siteName?: string;
   announcement?: string;
   social?: SocialLinkMap;
+  socialVisible?: SocialVisibility;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50 border-b border-cream-200/80 bg-cream-50/85 backdrop-blur-md">
-      <AnnouncementBar announcement={announcement} social={social} />
+      <AnnouncementBar
+        announcement={announcement}
+        social={social}
+        socialVisible={socialVisible}
+      />
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
         <Link
           href="/"

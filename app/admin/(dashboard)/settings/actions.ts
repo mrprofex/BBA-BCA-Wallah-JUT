@@ -3,17 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
-import { FormError, messageOf, text } from "@/lib/admin/forms";
-import { saveSiteSettings } from "@/lib/config/site-settings";
+import { FormError, flag, messageOf, text } from "@/lib/admin/forms";
+import { saveSiteSettings, type SocialVisibility } from "@/lib/config/site-settings";
 import { socialPlatforms } from "@/lib/config/social";
 
 const REDIRECT = "/admin/settings";
 
-function optionalUrl(
-  formData: FormData,
-  key: string,
-  label: string,
-): string {
+function optionalUrl(formData: FormData, key: string, label: string): string {
   const value = text(formData, key, { max: 255, label });
   if (!value) return "";
   if (!/^https?:\/\//i.test(value)) {
@@ -35,12 +31,14 @@ export async function saveSettings(formData: FormData): Promise<void> {
     if (!siteName) throw new Error("Site name is required.");
 
     const social: Record<string, string> = {};
+    const socialVisible = {} as SocialVisibility;
     for (const platform of socialPlatforms) {
       social[platform.key] = optionalUrl(
         formData,
         platform.key,
         `${platform.label} URL`,
       );
+      socialVisible[platform.key] = flag(formData, `visible_${platform.key}`);
     }
 
     await saveSiteSettings({
@@ -52,6 +50,7 @@ export async function saveSettings(formData: FormData): Promise<void> {
           label: "Announcement",
         }) ?? undefined,
       ...social,
+      socialVisible,
     });
   } catch (cause) {
     error = messageOf(cause);

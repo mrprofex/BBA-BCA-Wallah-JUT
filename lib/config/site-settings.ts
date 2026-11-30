@@ -2,17 +2,21 @@ import { cache } from "react";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
+  allSocialVisible,
   emptySocialLinks,
   socialLinks,
   socialPlatforms,
   type SocialLinkMap,
-  type SocialPlatform,
+  type SocialVisibility,
 } from "@/lib/config/social";
+
+export type { SocialVisibility };
 
 export type SiteSettings = {
   siteName: string;
   siteUrl: string;
   announcement: string;
+  socialVisible: SocialVisibility;
 } & SocialLinkMap;
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -21,6 +25,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   announcement:
     "Independent student project for JUT BBA & BCA students — free.",
   ...socialLinks,
+  socialVisible: allSocialVisible,
 };
 
 const SETTINGS_DIR = path.join(process.cwd(), "data");
@@ -38,8 +43,10 @@ function cleanUrl(value: unknown): string {
 
 function sanitize(input: Partial<SiteSettings>): SiteSettings {
   const social = { ...emptySocialLinks };
+  const visible = { ...allSocialVisible };
   for (const platform of socialPlatforms) {
     social[platform.key] = cleanUrl(input[platform.key]);
+    visible[platform.key] = input.socialVisible?.[platform.key] !== false;
   }
 
   return {
@@ -49,6 +56,7 @@ function sanitize(input: Partial<SiteSettings>): SiteSettings {
       cleanString(input.announcement, 200) ||
       DEFAULT_SITE_SETTINGS.announcement,
     ...social,
+    socialVisible: visible,
   };
 }
 
@@ -83,5 +91,3 @@ export function socialValues(settings: SiteSettings): SocialLinkMap {
   }
   return social;
 }
-
-export type { SocialPlatform };
