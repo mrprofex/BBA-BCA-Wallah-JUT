@@ -24,6 +24,7 @@ export function SubjectBrowser({
             <Link
               key={c}
               href={`/subjects?course=${c}&semester=${semester}`}
+              prefetch
               className={`flex items-center justify-between rounded-2xl border bg-white/70 px-6 py-5 shadow-soft backdrop-blur transition-all hover:-translate-y-0.5 hover:shadow-lift ${
                 active
                   ? "border-brand-300 ring-1 ring-brand-200"
@@ -51,6 +52,7 @@ export function SubjectBrowser({
             <Link
               key={s}
               href={`/subjects?course=${course}&semester=${s}`}
+              prefetch
               className={`group flex flex-col items-center justify-center rounded-2xl border bg-white/70 px-4 py-6 text-center shadow-soft backdrop-blur transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lift ${
                 active
                   ? "border-brand-300 ring-1 ring-brand-200"

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import type { Course, OpportunityType, ResourceType } from "@/lib/types";
 
@@ -91,8 +92,10 @@ type CountRow = {
   downloads: number;
 };
 
-// Single round trip instead of one query per table.
-export async function getRecordCounts(): Promise<RecordCounts> {
+// Admin reads are never cached across requests: the dashboard must always show
+// fresh data. React's cache() only de-duplicates repeated calls inside a single
+// render pass.
+export const getRecordCounts = cache(async (): Promise<RecordCounts> => {
   const rows = await prisma.$queryRawUnsafe<CountRow[]>(`
     select
       (select count(*)::int from "subject") as subjects,
@@ -118,9 +121,9 @@ export async function getRecordCounts(): Promise<RecordCounts> {
     internships: row?.internships ?? 0,
     downloads: row?.downloads ?? 0,
   };
-}
+});
 
-export async function getAdminOverview(): Promise<AdminOverview> {
+export const getAdminOverview = cache(async (): Promise<AdminOverview> => {
   const [counts, recentResources, recentNotices, recentDownloads] =
     await Promise.all([
       getRecordCounts(),
@@ -159,9 +162,9 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       downloadedAt: row.downloadedAt.toISOString(),
     })),
   };
-}
+});
 
-export async function listSubjects(): Promise<AdminSubject[]> {
+export const listSubjects = cache(async (): Promise<AdminSubject[]> => {
   const rows = await prisma.subject.findMany({
     orderBy: [{ course: "asc" }, { semester: "asc" }, { name: "asc" }],
     include: { _count: { select: { resources: true } } },
@@ -175,9 +178,9 @@ export async function listSubjects(): Promise<AdminSubject[]> {
     active: row.active,
     resourceCount: row._count.resources,
   }));
-}
+});
 
-export async function listResources(): Promise<AdminResource[]> {
+export const listResources = cache(async (): Promise<AdminResource[]> => {
   const rows = await prisma.academicResource.findMany({
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     include: { subject: { select: { name: true } } },
@@ -198,9 +201,9 @@ export async function listResources(): Promise<AdminResource[]> {
     active: row.active,
     createdAt: row.createdAt ? row.createdAt.toISOString() : null,
   }));
-}
+});
 
-export async function listNotices(): Promise<AdminNotice[]> {
+export const listNotices = cache(async (): Promise<AdminNotice[]> => {
   const rows = await prisma.notice.findMany({
     orderBy: [{ pinned: "desc" }, { noticeDate: "desc" }, { id: "desc" }],
   });
@@ -217,11 +220,10 @@ export async function listNotices(): Promise<AdminNotice[]> {
     active: row.active,
     createdAt: row.createdAt ? row.createdAt.toISOString() : null,
   }));
-}
+});
 
-export async function listOpportunities(
-  type?: OpportunityType,
-): Promise<AdminOpportunity[]> {
+export const listOpportunities = cache(
+  async (type?: OpportunityType): Promise<AdminOpportunity[]> => {
   const rows = await prisma.opportunity.findMany({
     where: type ? { type } : undefined,
     orderBy: [{ type: "asc" }, { featured: "desc" }, { id: "desc" }],
@@ -242,11 +244,12 @@ export async function listOpportunities(
     active: row.active,
     createdAt: row.createdAt ? row.createdAt.toISOString() : null,
   }));
-}
+  },
+);
 
-export async function subjectOptions(): Promise<
+export const subjectOptions = cache(async (): Promise<
   { id: string; name: string; course: Course; semester: number }[]
-> {
+> => {
   const rows = await prisma.subject.findMany({
     where: { active: true },
     orderBy: [{ course: "asc" }, { semester: "asc" }, { name: "asc" }],
@@ -258,11 +261,11 @@ export async function subjectOptions(): Promise<
     course: row.course,
     semester: row.semester,
   }));
-}
+});
 
-export async function courseSemesterStats(): Promise<
+export const courseSemesterStats = cache(async (): Promise<
   { course: Course; semester: number; subjects: number; resources: number }[]
-> {
+> => {
   const [subjects, resources] = await Promise.all([
     prisma.subject.groupBy({
       by: ["course", "semester"],
@@ -299,4 +302,4 @@ export async function courseSemesterStats(): Promise<
   return [...map.values()].sort(
     (a, b) => a.course.localeCompare(b.course) || a.semester - b.semester,
   );
-}
+});

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
+import { revalidateAdmin } from "@/lib/admin/revalidate";
 import { prisma } from "@/lib/prisma";
 import {
   choice,
@@ -17,7 +18,7 @@ const COURSES = ["BBA", "BCA"] as const;
 const REDIRECT = "/admin/subjects";
 
 function revalidate() {
-  revalidatePath(REDIRECT);
+  revalidateAdmin(REDIRECT);
   revalidatePath("/subjects");
 }
 

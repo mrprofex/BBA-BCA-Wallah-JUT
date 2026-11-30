@@ -1,6 +1,8 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_DATA_TAG } from "@/lib/cache";
 
 export function revalidatePublic(): void {
+  revalidateTag(PUBLIC_DATA_TAG);
   revalidatePath("/");
 }
 

@@ -91,6 +91,7 @@ export function Footer({
                 <li key={link.href + link.label}>
                   <Link
                     href={link.href}
+                    prefetch
                     className="text-slate-500 transition-colors hover:text-brand-700"
                   >
                     {link.label}
