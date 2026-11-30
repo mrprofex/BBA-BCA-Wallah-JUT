@@ -16,7 +16,6 @@ export default async function AdminLayout({
         <header className="sticky top-0 z-30 border-b border-cream-200 bg-cream-50/90 backdrop-blur">
           <div className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-8 lg:px-10">
             <div className="flex items-center gap-2">
-              <AdminMobileNav />
               <span className="hidden h-8 w-8 place-items-center rounded-lg bg-brand-400 text-xs font-black text-slate-900 sm:grid">
                 BW
               </span>
@@ -24,9 +23,12 @@ export default async function AdminLayout({
                 Admin Panel
               </p>
             </div>
-            <span className="hidden rounded-full border border-cream-200 bg-white/70 px-3 py-1 text-xs font-semibold text-slate-500 sm:inline">
-              JUT BBA &amp; BCA
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="hidden rounded-full border border-cream-200 bg-white/70 px-3 py-1 text-xs font-semibold text-slate-500 sm:inline">
+                JUT BBA &amp; BCA
+              </span>
+              <AdminMobileNav />
+            </div>
           </div>
         </header>
         <div className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10">

@@ -67,10 +67,10 @@ export function AdminMobileNav() {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => setOpen((value) => !value)}
         aria-label="Open navigation menu"
         aria-expanded={open}
-        className="grid h-10 w-10 place-items-center rounded-lg border border-cream-300 bg-white/80 text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-800 lg:hidden"
+        className="relative z-[70] grid h-10 w-10 place-items-center rounded-lg border border-cream-300 bg-white/80 text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-800 lg:hidden"
       >
         <MenuIcon />
       </button>
