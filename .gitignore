@@ -5,3 +5,13 @@ target/
 .env
 uploads/
 .DS_Store
+
+# Next.js / Node
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

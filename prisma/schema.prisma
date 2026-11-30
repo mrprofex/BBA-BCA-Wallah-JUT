@@ -1,0 +1,132 @@
+// BBA/BCA Wallah — JUT
+// Rebuilt schema (PostgreSQL / Neon) mapped from the original MySQL Flyway V1__initial_schema.sql
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------- Enums (were VARCHAR(50) + @Enumerated(EnumType.STRING) in Java) ----------
+
+enum Course {
+  BBA
+  BCA
+}
+
+enum ResourceType {
+  SYLLABUS
+  PYQ
+  SAMPLE_QUESTION
+  NOTES
+  EBOOK
+  IMPORTANT_QUESTION
+  OTHER
+}
+
+enum OpportunityType {
+  PLACEMENT
+  INTERNSHIP
+}
+
+// ---------- subject (was table `subject`) ----------
+
+model Subject {
+  id       BigInt  @id @default(autoincrement())
+  name     String  @db.VarChar(255)
+  code     String?  @db.VarChar(255)
+  course   Course
+  semester Int
+  active   Boolean @default(true)
+
+  resources AcademicResource[]
+
+  @@unique([name, course, semester], map: "uk_subject_name_course_semester")
+  @@map("subject")
+}
+
+// ---------- academic_resource (was table `academic_resource`) ----------
+
+model AcademicResource {
+  id            BigInt       @id @default(autoincrement())
+  title         String       @db.VarChar(255)
+  course        Course
+  semester      Int
+  subjectId     BigInt?      @map("subject_id")
+  type          ResourceType
+  sessionYear   String?      @map("session_year") @db.VarChar(255)
+  fileUrl       String?      @map("file_url") @db.VarChar(255)
+  description   String?      @db.VarChar(1500)
+  downloadCount BigInt       @default(0) @map("download_count")
+  featured      Boolean      @default(false)
+  active        Boolean      @default(true)
+  createdAt     DateTime?    @map("created_at") @db.Timestamp(6)
+
+  subject       Subject?     @relation(fields: [subjectId], references: [id], onDelete: Restrict, map: "fk_academic_resource_subject")
+
+  @@index([subjectId], map: "idx_academic_resource_subject")
+  @@index([course, semester], map: "idx_academic_resource_course_semester")
+  @@index([active, featured], map: "idx_academic_resource_active_featured")
+  @@map("academic_resource")
+}
+
+// ---------- notice (was table `notice`) ----------
+
+model Notice {
+  id          BigInt    @id @default(autoincrement())
+  title       String    @db.VarChar(255)
+  content     String?   @db.VarChar(3000)
+  category    String?   @db.VarChar(255)
+  externalUrl String?   @map("external_url") @db.VarChar(255)
+  noticeDate  DateTime? @map("notice_date") @db.Date
+  pinned      Boolean   @default(false)
+  active      Boolean   @default(true)
+  createdAt   DateTime? @map("created_at") @db.Timestamp(6)
+
+  @@index([active, pinned], map: "idx_notice_active_pinned")
+  @@index([noticeDate], map: "idx_notice_date")
+  @@map("notice")
+}
+
+// ---------- opportunity (was table `opportunity`) ----------
+
+model Opportunity {
+  id              BigInt          @id @default(autoincrement())
+  type            OpportunityType
+  company         String          @db.VarChar(255)
+  role            String          @db.VarChar(255)
+  location        String?         @db.VarChar(255)
+  batch           String?         @db.VarChar(255)
+  eligibleCourses String?         @map("eligible_courses") @db.VarChar(255)
+  eligibility     String?         @db.VarChar(255)
+  applyUrl        String?         @map("apply_url") @db.VarChar(255)
+  deadline        DateTime?       @db.Date
+  description     String?         @db.VarChar(2500)
+  featured        Boolean         @default(false)
+  active          Boolean         @default(true)
+  createdAt       DateTime?       @map("created_at") @db.Timestamp(6)
+
+  @@index([type, active], map: "idx_opportunity_type_active")
+  @@index([deadline], map: "idx_opportunity_deadline")
+  @@map("opportunity")
+}
+
+// ---------- download_events (was table `download_events`) ----------
+
+model DownloadEvent {
+  id            BigInt   @id @default(autoincrement())
+  resourceId    BigInt   @map("resource_id")
+  resourceTitle String   @map("resource_title") @db.VarChar(255)
+  downloadedAt  DateTime @map("downloaded_at") @db.Timestamp(6)
+
+  // Original schema defines NO foreign key on resource_id (index only).
+  // Kept as a plain column intentionally.
+
+  @@index([downloadedAt], map: "idx_download_event_time")
+  @@index([resourceId], map: "idx_download_event_resource")
+  @@map("download_events")
+}
