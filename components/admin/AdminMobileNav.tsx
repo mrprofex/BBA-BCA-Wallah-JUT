@@ -51,14 +51,25 @@ export function AdminMobileNav() {
 
   useEffect(() => {
     if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+
+    const body = document.body;
+    const previousOverflow = body.style.overflow;
+    const previousPadding = body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+
+    body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
+
     return () => {
-      document.body.style.overflow = previous;
+      body.style.overflow = previousOverflow;
+      body.style.paddingRight = previousPadding;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
@@ -70,13 +81,13 @@ export function AdminMobileNav() {
         onClick={() => setOpen((value) => !value)}
         aria-label="Open navigation menu"
         aria-expanded={open}
-        className="relative z-[70] grid h-10 w-10 place-items-center rounded-lg border border-cream-300 bg-white/80 text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-800 lg:hidden"
+        className="relative z-[70] grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-cream-300 bg-white/80 text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-800 lg:hidden"
       >
         <MenuIcon />
       </button>
 
       <div
-        className={`fixed inset-0 z-[60] lg:hidden ${
+        className={`fixed inset-0 z-[60] overflow-hidden lg:hidden ${
           open ? "" : "pointer-events-none"
         }`}
         aria-hidden={!open}
@@ -86,7 +97,7 @@ export function AdminMobileNav() {
           tabIndex={-1}
           aria-label="Close navigation menu"
           onClick={() => setOpen(false)}
-          className={`absolute inset-0 bg-slate-900/45 transition-opacity duration-200 motion-reduce:transition-none ${
+          className={`absolute inset-0 h-full w-full bg-slate-900/45 transition-opacity duration-200 motion-reduce:transition-none ${
             open ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -96,20 +107,20 @@ export function AdminMobileNav() {
           aria-modal="true"
           aria-label="Admin navigation"
           inert={!open}
-          className={`absolute inset-y-0 left-0 flex w-[86%] max-w-xs flex-col bg-cream-50 shadow-lift transition-transform duration-200 ease-out motion-reduce:transition-none ${
+          className={`absolute inset-y-0 left-0 flex h-[100dvh] w-[86%] max-w-xs flex-col bg-cream-50 shadow-lift transition-transform duration-200 ease-out motion-reduce:transition-none ${
             open ? "translate-x-0" : "-translate-x-full"
           }`}
         >
-          <div className="flex items-center justify-between gap-2 border-b border-cream-200 px-4 py-3">
-            <div className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-400 text-xs font-black text-slate-900">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-cream-200 px-4 py-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-400 text-xs font-black text-slate-900">
                 BW
               </span>
-              <div>
-                <p className="text-sm font-extrabold leading-tight text-slate-900">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-extrabold leading-tight text-slate-900">
                   Admin Panel
                 </p>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="truncate text-xs font-medium text-slate-500">
                   BBA/BCA Wallah
                 </p>
               </div>
@@ -118,13 +129,13 @@ export function AdminMobileNav() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close navigation menu"
-              className="grid h-9 w-9 place-items-center rounded-lg border border-cream-300 bg-white/80 text-slate-600"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-cream-300 bg-white/80 text-slate-600"
             >
               <CloseIcon />
             </button>
           </div>
 
-          <nav className="flex-1 overflow-y-auto px-3 pb-4">
+          <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
             {ADMIN_NAV_GROUPS.map((group) => (
               <div key={group.title} className="mt-4">
                 <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
@@ -156,7 +167,7 @@ export function AdminMobileNav() {
             ))}
           </nav>
 
-          <div className="border-t border-cream-200 p-3">
+          <div className="shrink-0 border-t border-cream-200 p-3">
             <form action={logout}>
               <button
                 type="submit"

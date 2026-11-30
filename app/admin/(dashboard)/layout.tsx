@@ -13,7 +13,7 @@ export default async function AdminLayout({
     <div className="min-h-screen bg-cream-50 lg:grid lg:grid-cols-[264px_1fr]">
       <Sidebar />
       <div className="flex min-h-screen min-w-0 flex-col">
-        <header className="sticky top-0 z-30 border-b border-cream-200 bg-cream-50/90 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-cream-200 bg-cream-50/95">
           <div className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-8 lg:px-10">
             <div className="flex items-center gap-2">
               <span className="hidden h-8 w-8 place-items-center rounded-lg bg-brand-400 text-xs font-black text-slate-900 sm:grid">
