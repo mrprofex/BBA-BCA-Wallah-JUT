@@ -1,22 +1,27 @@
-import {
-  AdminHeader,
-  EmptyPanel,
-  PendingDbNote,
-} from "@/components/admin/AdminUI";
+import { AdminHeader } from "@/components/admin/AdminUI";
+import { OpportunitySection } from "@/components/admin/OpportunitySection";
+import { listOpportunities } from "@/lib/data/admin";
+import { getParam, type SearchParams } from "@/lib/params";
 
-export default function AdminPlacementsPage() {
+export default async function AdminPlacementsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const params = await searchParams;
+  const items = await listOpportunities("PLACEMENT");
+
   return (
     <>
       <AdminHeader
         title="Placements"
-        description="Manage placement opportunities for BBA and BCA students."
+        description="Full-time roles and graduate hiring drives for BBA and BCA students."
       />
-      <div className="mb-6">
-        <PendingDbNote />
-      </div>
-      <EmptyPanel
-        title="No placements yet"
-        description="Placement opportunities will appear here once the database is provisioned."
+      <OpportunitySection
+        type="PLACEMENT"
+        items={items}
+        error={getParam(params, "error")}
+        ok={getParam(params, "ok")}
       />
     </>
   );

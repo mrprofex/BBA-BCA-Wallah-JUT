@@ -1,4 +1,5 @@
 import { AdminHeader, InfoNote } from "@/components/admin/AdminUI";
+import { getAdminOverview } from "@/lib/data/admin";
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -9,7 +10,7 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function AdminSettingsPage() {
+export default async function AdminSettingsPage() {
   const siteUrl = process.env.SITE_URL?.trim() || "Not set";
   const adminUser = process.env.ADMIN_USERNAME?.trim() || "admin";
   const hasSessionSecret = Boolean(
@@ -17,11 +18,26 @@ export default function AdminSettingsPage() {
       process.env.ADMIN_PASSWORD?.trim(),
   );
 
+  let database = "Unavailable";
+  let records = 0;
+  try {
+    const overview = await getAdminOverview();
+    database = "Connected (Neon PostgreSQL)";
+    records =
+      overview.subjects +
+      overview.resources +
+      overview.notices +
+      overview.placements +
+      overview.internships;
+  } catch {
+    database = "Connection failed";
+  }
+
   return (
     <>
       <AdminHeader
         title="Website Settings"
-        description="Read-only environment configuration. Values come from the deployment environment."
+        description="Environment configuration and live database status."
       />
 
       <div className="mb-6">
@@ -39,6 +55,8 @@ export default function AdminSettingsPage() {
           label="Session signing"
           value={hasSessionSecret ? "Configured" : "Not configured"}
         />
+        <Row label="Database" value={database} />
+        <Row label="Total records" value={String(records)} />
       </div>
     </>
   );

@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/home/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { getSubject, getResources } from "@/lib/data/academic";
 import { RESOURCE_TYPE_LABELS, type ResourceType } from "@/lib/types";
+import type { AcademicResource } from "@/lib/types";
 import { ResourceCard } from "@/components/home/ResourceCard";
 
 export default async function SubjectDetailPage({
@@ -14,12 +15,13 @@ export default async function SubjectDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const subject = getSubject(id);
+  const subject = await getSubject(id);
   if (!subject) notFound();
 
-  const grouped = new Map<ResourceType, ReturnType<typeof getResources>>();
+  const grouped = new Map<ResourceType, AcademicResource[]>();
+  const resources = await getResources();
   for (const type of Object.keys(RESOURCE_TYPE_LABELS) as ResourceType[]) {
-    const items = getResources().filter(
+    const items = resources.filter(
       (resource) => resource.subjectId === subject.id && resource.type === type,
     );
     if (items.length > 0) grouped.set(type, items);

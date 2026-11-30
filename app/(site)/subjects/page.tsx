@@ -23,7 +23,7 @@ export default async function SubjectsPage({
       : undefined;
 
   const subjects =
-    course && semester ? getSubjects(course, semester) : [];
+    course && semester ? await getSubjects(course, semester) : [];
 
   return (
     <>

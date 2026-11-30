@@ -58,7 +58,7 @@ export default async function InternshipsPage({
     location: getParam(params, "location") ?? "",
     sort: getParam(params, "sort") ?? "featured",
   };
-  const opportunities = filterInternships(getOpportunities(), filters);
+  const opportunities = filterInternships(await getOpportunities(), filters);
 
   return (
     <>

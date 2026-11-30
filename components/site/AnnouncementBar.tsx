@@ -8,8 +8,7 @@ export function AnnouncementBar() {
         <p className="flex items-center justify-center gap-2 text-center text-xs font-medium sm:justify-start sm:text-sm">
           <Icon name="spark" size={14} className="shrink-0 text-brand-400" />
           <span>
-            Independent student project for JUT BBA &amp; BCA students — free,
-            no login required.
+            Independent student project for JUT BBA &amp; BCA students — free.
           </span>
         </p>
 

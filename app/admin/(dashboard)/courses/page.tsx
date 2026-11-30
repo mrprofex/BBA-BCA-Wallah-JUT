@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdminHeader } from "@/components/admin/AdminUI";
 import { Icon } from "@/components/ui/Icon";
+import { courseSemesterStats } from "@/lib/data/admin";
 
 const COURSES = [
   { code: "BCA", name: "Computer Applications" },
@@ -8,12 +9,17 @@ const COURSES = [
 ] as const;
 const SEMESTERS = [1, 2, 3, 4, 5, 6] as const;
 
-export default function AdminCoursesPage() {
+export default async function AdminCoursesPage() {
+  const stats = await courseSemesterStats();
+  const lookup = new Map(
+    stats.map((row) => [`${row.course}-${row.semester}`, row]),
+  );
+
   return (
     <>
       <AdminHeader
         title="Courses & Semesters"
-        description="Courses and semesters available for navigation."
+        description="Live subject and resource counts per course and semester."
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -30,16 +36,25 @@ export default function AdminCoursesPage() {
                 <p className="text-sm text-slate-500">{course.name}</p>
               </div>
             </div>
-            <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-6">
-              {SEMESTERS.map((semester) => (
-                <Link
-                  key={semester}
-                  href={`/admin/subjects?course=${course.code}&semester=${semester}`}
-                  className="rounded-xl border border-cream-200 bg-white/70 py-2 text-center text-sm font-bold text-slate-700 hover:border-brand-300 hover:text-brand-800"
-                >
-                  S{semester}
-                </Link>
-              ))}
+
+            <div className="mt-5 space-y-2">
+              {SEMESTERS.map((semester) => {
+                const row = lookup.get(`${course.code}-${semester}`);
+                return (
+                  <Link
+                    key={semester}
+                    href={`/admin/subjects?course=${course.code}&semester=${semester}`}
+                    className="flex items-center justify-between rounded-xl border border-cream-200 bg-white/70 px-3 py-2 text-sm transition-colors hover:border-brand-300"
+                  >
+                    <span className="font-bold text-slate-700">
+                      Semester {semester}
+                    </span>
+                    <span className="text-xs font-semibold text-slate-500">
+                      {row ? `${row.subjects} subjects · ${row.resources} resources` : "No content"}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         ))}

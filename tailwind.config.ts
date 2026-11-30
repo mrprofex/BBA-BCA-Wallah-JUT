@@ -8,25 +8,25 @@ export default {
         sans: ["var(--font-sans)"],
       },
       colors: {
-        // Warm cream surfaces
+        // Refined warm neutral surfaces
         cream: {
-          50: "#fbf8f1",
-          100: "#f6f1e6",
-          200: "#eee6d5",
-          300: "#e3d7bf",
+          50: "#fbf9f5",
+          100: "#f5f1ea",
+          200: "#eae3d7",
+          300: "#dcd2c0",
         },
-        // Mustard / gold primary accent
+        // Muted gold primary accent
         brand: {
-          50: "#fbf6e7",
-          100: "#f6e9c3",
-          200: "#efd68f",
-          300: "#e7bf55",
-          400: "#dfae2b",
-          500: "#cf9518",
-          600: "#b57a12",
-          700: "#8f5d13",
-          800: "#6b4515",
-          900: "#4f3413",
+          50: "#fbf7ea",
+          100: "#f4e8c6",
+          200: "#ecd493",
+          300: "#e2bd5c",
+          400: "#cf9f33",
+          500: "#bd8620",
+          600: "#a06c16",
+          700: "#7d5314",
+          800: "#5c3d12",
+          900: "#3f2a0e",
         },
         // Warm charcoal/grey text scale (overrides cool slate)
         slate: {
@@ -43,8 +43,8 @@ export default {
         },
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(60,50,30,0.05), 0 10px 30px -18px rgba(60,50,30,0.25)",
-        lift: "0 2px 6px rgba(60,50,30,0.06), 0 22px 48px -22px rgba(181,122,18,0.45)",
+        soft: "0 1px 2px rgba(40,34,24,0.04), 0 12px 32px -20px rgba(40,34,24,0.22)",
+        lift: "0 2px 4px rgba(40,34,24,0.05), 0 18px 40px -24px rgba(160,108,22,0.35)",
       },
     },
   },

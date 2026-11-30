@@ -1,9 +1,9 @@
-target/
+﻿target/
 .idea/
 .vscode/
 *.iml
 .env
-uploads/
+/uploads/
 .DS_Store
 
 # Next.js / Node
@@ -20,3 +20,6 @@ yarn-error.log*
 .env.local
 .env.*.local
 .neon
+
+# Runtime PDF uploads (not source-controlled)
+public/uploads

@@ -20,7 +20,7 @@ export default async function NoticesPage({
   const q = (getParam(params, "q") ?? "").trim().toLowerCase();
   const category = (getParam(params, "category") ?? "").trim().toLowerCase();
 
-  let notices = getNotices();
+  let notices = await getNotices();
   if (q) {
     notices = notices.filter(
       (notice) =>

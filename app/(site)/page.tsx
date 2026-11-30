@@ -36,10 +36,12 @@ const QUICK_LINKS: { icon: IconName; label: string; href: string }[] = [
   { icon: "note", label: "E-Books", href: "/resources?type=EBOOK" },
 ];
 
-export default function Home() {
-  const resources = getResources();
-  const notices = getNotices();
-  const opportunities = getOpportunities();
+export default async function Home() {
+  const [resources, notices, opportunities] = await Promise.all([
+    getResources(),
+    getNotices(),
+    getOpportunities(),
+  ]);
   const pinned = notices.filter((notice) => notice.pinned);
 
   return (

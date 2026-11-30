@@ -28,9 +28,10 @@ export default async function OpportunitiesPage({
     sort: getParam(params, "sort") ?? "featured",
   };
 
+  const all = await getOpportunities();
   let opportunities: Opportunity[] = type
-    ? getOpportunities().filter((item) => item.type === type)
-    : getOpportunities();
+    ? all.filter((item) => item.type === type)
+    : all;
 
   const q = filters.q.trim().toLowerCase();
   if (q) {

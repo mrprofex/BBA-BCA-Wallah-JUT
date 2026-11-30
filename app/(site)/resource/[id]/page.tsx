@@ -12,7 +12,7 @@ export default async function ResourceDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const resource = getResource(id);
+  const resource = await getResource(id);
   if (!resource) notFound();
 
   return (

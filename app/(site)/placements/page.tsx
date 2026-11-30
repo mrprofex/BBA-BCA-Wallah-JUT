@@ -68,7 +68,7 @@ export default async function PlacementsPage({
     sort: getParam(params, "sort") ?? "featured",
   };
   const opportunities = filterOpportunities(
-    getOpportunities(),
+    await getOpportunities(),
     filters,
     "PLACEMENT",
   );

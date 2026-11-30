@@ -37,7 +37,7 @@ export default async function ResourcesPage({
   const subject = (getParam(params, "subject") ?? "").trim().toLowerCase();
   const sort = getParam(params, "sort") ?? "featured";
 
-  let results = getResources();
+  let results = await getResources();
 
   if (q) {
     results = results.filter((resource) =>
