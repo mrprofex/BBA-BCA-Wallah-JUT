@@ -1,8 +1,17 @@
+import Link from "next/link";
 import { AdminHeader, InfoNote } from "@/components/admin/AdminUI";
 import { Icon } from "@/components/ui/Icon";
-import { socialLinks, socialPlatforms } from "@/lib/config/social";
+import { socialPlatforms } from "@/lib/config/social";
+import { loadSiteSettings } from "@/lib/config/site-settings";
 
-export default function AdminSocialPage() {
+export default async function AdminSocialPage() {
+  const settings = await loadSiteSettings();
+  const links = {
+    whatsapp: settings.whatsapp,
+    instagram: settings.instagram,
+    telegram: settings.telegram,
+  };
+
   return (
     <>
       <AdminHeader
@@ -12,11 +21,14 @@ export default function AdminSocialPage() {
 
       <div className="mb-6">
         <InfoNote>
-          Social URLs are configured in code at{" "}
-          <code className="rounded bg-white/70 px-1.5 py-0.5 text-xs font-bold">
-            lib/config/social.ts
-          </code>
-          . Add real URLs there; no placeholder links are used.
+          Edit these URLs in{" "}
+          <Link
+            href="/admin/settings"
+            className="font-bold underline decoration-brand-400 decoration-2 underline-offset-2"
+          >
+            Website Settings
+          </Link>
+          . Changes appear on the public site immediately.
         </InfoNote>
       </div>
 
@@ -31,7 +43,7 @@ export default function AdminSocialPage() {
           </thead>
           <tbody>
             {socialPlatforms.map((platform) => {
-              const url = socialLinks[platform.key];
+              const url = links[platform.key];
               return (
                 <tr key={platform.key} className="border-t border-cream-200">
                   <td className="px-5 py-3">

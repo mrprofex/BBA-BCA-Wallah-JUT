@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { AnnouncementBar } from "@/components/site/AnnouncementBar";
+import {
+  AnnouncementBar,
+  type SocialLinks,
+} from "@/components/site/AnnouncementBar";
 import { Icon } from "@/components/ui/Icon";
 
 const NAV_LINKS = [
@@ -20,13 +23,21 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function Header() {
+export function Header({
+  siteName = "BBA/BCA Wallah",
+  announcement = "Independent student project for JUT BBA & BCA students — free.",
+  social = { whatsapp: "", instagram: "", telegram: "" },
+}: {
+  siteName?: string;
+  announcement?: string;
+  social?: SocialLinks;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50 border-b border-cream-200/80 bg-cream-50/85 backdrop-blur-md">
-      <AnnouncementBar />
+      <AnnouncementBar announcement={announcement} social={social} />
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
         <Link
           href="/"
@@ -36,7 +47,7 @@ export function Header() {
             BW
           </span>
           <span>
-            BBA<span className="text-brand-600">/</span>BCA Wallah
+            {siteName}
           </span>
         </Link>
 

@@ -27,7 +27,7 @@ const COLUMNS = [
   },
 ];
 
-export function Footer() {
+export function Footer({ siteName = "BBA/BCA Wallah" }: { siteName?: string }) {
   return (
     <footer className="border-t border-cream-200 bg-cream-100/60">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
@@ -37,7 +37,7 @@ export function Footer() {
               BW
             </span>
             <span className="text-lg font-extrabold tracking-tight text-slate-900">
-              BBA/BCA Wallah
+              {siteName}
             </span>
           </div>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-500">

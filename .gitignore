@@ -23,3 +23,6 @@ yarn-error.log*
 
 # Runtime PDF uploads (not source-controlled)
 public/uploads
+
+# Runtime site settings (edited in Admin Settings)
+data/

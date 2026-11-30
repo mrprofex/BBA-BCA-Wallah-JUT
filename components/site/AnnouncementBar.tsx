@@ -1,20 +1,30 @@
 import { Icon } from "@/components/ui/Icon";
-import { socialLinks, socialPlatforms } from "@/lib/config/social";
+import { socialPlatforms } from "@/lib/config/social";
 
-export function AnnouncementBar() {
+export type SocialLinks = {
+  whatsapp: string;
+  instagram: string;
+  telegram: string;
+};
+
+export function AnnouncementBar({
+  announcement,
+  social,
+}: {
+  announcement: string;
+  social: SocialLinks;
+}) {
   return (
     <div className="bg-slate-900 text-cream-100">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="flex items-center justify-center gap-2 text-center text-xs font-medium sm:justify-start sm:text-sm">
           <Icon name="spark" size={14} className="shrink-0 text-brand-400" />
-          <span>
-            Independent student project for JUT BBA &amp; BCA students — free.
-          </span>
+          <span>{announcement}</span>
         </p>
 
         <div className="flex items-center justify-center gap-1 sm:justify-end">
           {socialPlatforms.map((platform) => {
-            const url = socialLinks[platform.key];
+            const url = social[platform.key];
             if (url) {
               return (
                 <a
