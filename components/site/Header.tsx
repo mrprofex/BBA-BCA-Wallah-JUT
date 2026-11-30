@@ -3,10 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import {
-  AnnouncementBar,
-  type SocialLinks,
-} from "@/components/site/AnnouncementBar";
+import { AnnouncementBar } from "@/components/site/AnnouncementBar";
+import { emptySocialLinks, type SocialLinkMap } from "@/lib/config/social";
 import { Icon } from "@/components/ui/Icon";
 
 const NAV_LINKS = [
@@ -26,11 +24,11 @@ function isActive(pathname: string, href: string) {
 export function Header({
   siteName = "BBA/BCA Wallah",
   announcement = "Independent student project for JUT BBA & BCA students — free.",
-  social = { whatsapp: "", instagram: "", telegram: "" },
+  social = emptySocialLinks,
 }: {
   siteName?: string;
   announcement?: string;
-  social?: SocialLinks;
+  social?: SocialLinkMap;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -41,14 +39,13 @@ export function Header({
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
         <Link
           href="/"
+          prefetch
           className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900"
         >
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-400 text-sm font-black text-slate-900 shadow-soft">
             BW
           </span>
-          <span>
-            {siteName}
-          </span>
+          <span>{siteName}</span>
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
@@ -58,6 +55,7 @@ export function Header({
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch
                 className={`relative rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
                   active
                     ? "text-brand-800"
@@ -73,6 +71,7 @@ export function Header({
           })}
           <Link
             href="/admin"
+            prefetch
             className="ml-2 inline-flex items-center gap-1.5 rounded-lg border border-cream-300 bg-white/70 px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-800"
           >
             Admin
@@ -100,6 +99,7 @@ export function Header({
                 <Link
                   key={link.href}
                   href={link.href}
+                  prefetch
                   onClick={() => setOpen(false)}
                   className={`rounded-lg px-3 py-2.5 text-sm font-semibold ${
                     active
@@ -113,6 +113,7 @@ export function Header({
             })}
             <Link
               href="/admin"
+              prefetch
               onClick={() => setOpen(false)}
               className="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-cream-100"
             >

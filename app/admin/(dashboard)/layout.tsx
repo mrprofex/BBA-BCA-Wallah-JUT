@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/auth/session";
 import { Sidebar } from "@/components/admin/Sidebar";
+import { AdminMobileNav } from "@/components/admin/AdminMobileNav";
 
 export default async function AdminLayout({
   children,
@@ -13,9 +14,10 @@ export default async function AdminLayout({
       <Sidebar />
       <div className="flex min-h-screen min-w-0 flex-col">
         <header className="sticky top-0 z-30 border-b border-cream-200 bg-cream-50/90 backdrop-blur">
-          <div className="flex items-center justify-between gap-3 px-5 py-3 sm:px-8 lg:px-10">
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-8 lg:px-10">
             <div className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-400 text-xs font-black text-slate-900">
+              <AdminMobileNav />
+              <span className="hidden h-8 w-8 place-items-center rounded-lg bg-brand-400 text-xs font-black text-slate-900 sm:grid">
                 BW
               </span>
               <p className="text-sm font-extrabold tracking-tight text-slate-900">
@@ -27,7 +29,9 @@ export default async function AdminLayout({
             </span>
           </div>
         </header>
-        <div className="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-10">{children}</div>
+        <div className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
+          {children}
+        </div>
       </div>
     </div>
   );

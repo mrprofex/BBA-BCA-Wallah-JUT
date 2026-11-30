@@ -1,24 +1,26 @@
+import { cache } from "react";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { socialLinks } from "@/lib/config/social";
+import {
+  emptySocialLinks,
+  socialLinks,
+  socialPlatforms,
+  type SocialLinkMap,
+  type SocialPlatform,
+} from "@/lib/config/social";
 
 export type SiteSettings = {
   siteName: string;
   siteUrl: string;
   announcement: string;
-  whatsapp: string;
-  instagram: string;
-  telegram: string;
-};
+} & SocialLinkMap;
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   siteName: "BBA/BCA Wallah",
   siteUrl: process.env.SITE_URL?.trim() || "",
   announcement:
     "Independent student project for JUT BBA & BCA students — free.",
-  whatsapp: socialLinks.whatsapp,
-  instagram: socialLinks.instagram,
-  telegram: socialLinks.telegram,
+  ...socialLinks,
 };
 
 const SETTINGS_DIR = path.join(process.cwd(), "data");
@@ -35,19 +37,22 @@ function cleanUrl(value: unknown): string {
 }
 
 function sanitize(input: Partial<SiteSettings>): SiteSettings {
-  const defaults = DEFAULT_SITE_SETTINGS;
+  const social = { ...emptySocialLinks };
+  for (const platform of socialPlatforms) {
+    social[platform.key] = cleanUrl(input[platform.key]);
+  }
+
   return {
-    siteName: cleanString(input.siteName, 60) || defaults.siteName,
-    siteUrl: cleanUrl(input.siteUrl) || defaults.siteUrl,
+    siteName: cleanString(input.siteName, 60) || DEFAULT_SITE_SETTINGS.siteName,
+    siteUrl: cleanUrl(input.siteUrl) || DEFAULT_SITE_SETTINGS.siteUrl,
     announcement:
-      cleanString(input.announcement, 200) || defaults.announcement,
-    whatsapp: cleanUrl(input.whatsapp),
-    instagram: cleanUrl(input.instagram),
-    telegram: cleanUrl(input.telegram),
+      cleanString(input.announcement, 200) ||
+      DEFAULT_SITE_SETTINGS.announcement,
+    ...social,
   };
 }
 
-export async function loadSiteSettings(): Promise<SiteSettings> {
+export const loadSiteSettings = cache(async (): Promise<SiteSettings> => {
   try {
     const raw = await readFile(SETTINGS_FILE, "utf8");
     const parsed = JSON.parse(raw) as Partial<SiteSettings>;
@@ -55,7 +60,7 @@ export async function loadSiteSettings(): Promise<SiteSettings> {
   } catch {
     return DEFAULT_SITE_SETTINGS;
   }
-}
+});
 
 export async function saveSiteSettings(
   patch: Partial<SiteSettings>,
@@ -70,3 +75,13 @@ export async function saveSiteSettings(
 
   return next;
 }
+
+export function socialValues(settings: SiteSettings): SocialLinkMap {
+  const social = { ...emptySocialLinks };
+  for (const platform of socialPlatforms) {
+    social[platform.key] = settings[platform.key];
+  }
+  return social;
+}
+
+export type { SocialPlatform };

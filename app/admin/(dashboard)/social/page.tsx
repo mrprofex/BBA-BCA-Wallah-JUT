@@ -6,11 +6,6 @@ import { loadSiteSettings } from "@/lib/config/site-settings";
 
 export default async function AdminSocialPage() {
   const settings = await loadSiteSettings();
-  const links = {
-    whatsapp: settings.whatsapp,
-    instagram: settings.instagram,
-    telegram: settings.telegram,
-  };
 
   return (
     <>
@@ -43,7 +38,7 @@ export default async function AdminSocialPage() {
           </thead>
           <tbody>
             {socialPlatforms.map((platform) => {
-              const url = links[platform.key];
+              const url = settings[platform.key];
               return (
                 <tr key={platform.key} className="border-t border-cream-200">
                   <td className="px-5 py-3">

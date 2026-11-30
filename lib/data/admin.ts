@@ -57,7 +57,7 @@ export type AdminOpportunity = {
   createdAt: string | null;
 };
 
-export type AdminOverview = {
+export type RecordCounts = {
   subjects: number;
   activeSubjects: number;
   resources: number;
@@ -67,6 +67,9 @@ export type AdminOverview = {
   placements: number;
   internships: number;
   downloads: number;
+};
+
+export type AdminOverview = RecordCounts & {
   recentResources: { id: string; title: string; createdAt: string | null }[];
   recentNotices: { id: string; title: string; createdAt: string | null }[];
   recentDownloads: {
@@ -76,57 +79,70 @@ export type AdminOverview = {
   }[];
 };
 
+type CountRow = {
+  subjects: number;
+  active_subjects: number;
+  resources: number;
+  active_resources: number;
+  notices: number;
+  active_notices: number;
+  placements: number;
+  internships: number;
+  downloads: number;
+};
+
+// Single round trip instead of one query per table.
+export async function getRecordCounts(): Promise<RecordCounts> {
+  const rows = await prisma.$queryRawUnsafe<CountRow[]>(`
+    select
+      (select count(*)::int from "subject") as subjects,
+      (select count(*)::int from "subject" where "active" = true) as active_subjects,
+      (select count(*)::int from "academic_resource") as resources,
+      (select count(*)::int from "academic_resource" where "active" = true) as active_resources,
+      (select count(*)::int from "notice") as notices,
+      (select count(*)::int from "notice" where "active" = true) as active_notices,
+      (select count(*)::int from "opportunity" where "type" = 'PLACEMENT') as placements,
+      (select count(*)::int from "opportunity" where "type" = 'INTERNSHIP') as internships,
+      (select count(*)::int from "download_events") as downloads
+  `);
+
+  const row = rows[0];
+  return {
+    subjects: row?.subjects ?? 0,
+    activeSubjects: row?.active_subjects ?? 0,
+    resources: row?.resources ?? 0,
+    activeResources: row?.active_resources ?? 0,
+    notices: row?.notices ?? 0,
+    activeNotices: row?.active_notices ?? 0,
+    placements: row?.placements ?? 0,
+    internships: row?.internships ?? 0,
+    downloads: row?.downloads ?? 0,
+  };
+}
+
 export async function getAdminOverview(): Promise<AdminOverview> {
-  const [
-    subjectTotal,
-    subjectActive,
-    resourceTotal,
-    resourceActive,
-    noticeTotal,
-    noticeActive,
-    placements,
-    internships,
-    downloadTotal,
-    recentResources,
-    recentNotices,
-    recentDownloads,
-  ] = await Promise.all([
-    prisma.subject.count(),
-    prisma.subject.count({ where: { active: true } }),
-    prisma.academicResource.count(),
-    prisma.academicResource.count({ where: { active: true } }),
-    prisma.notice.count(),
-    prisma.notice.count({ where: { active: true } }),
-    prisma.opportunity.count({ where: { type: "PLACEMENT" } }),
-    prisma.opportunity.count({ where: { type: "INTERNSHIP" } }),
-    prisma.downloadEvent.count(),
-    prisma.academicResource.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: 5,
-      select: { id: true, title: true, createdAt: true },
-    }),
-    prisma.notice.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: 5,
-      select: { id: true, title: true, createdAt: true },
-    }),
-    prisma.downloadEvent.findMany({
-      orderBy: { downloadedAt: "desc" },
-      take: 5,
-      select: { id: true, resourceTitle: true, downloadedAt: true },
-    }),
-  ]);
+  const [counts, recentResources, recentNotices, recentDownloads] =
+    await Promise.all([
+      getRecordCounts(),
+      prisma.academicResource.findMany({
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: 5,
+        select: { id: true, title: true, createdAt: true },
+      }),
+      prisma.notice.findMany({
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: 5,
+        select: { id: true, title: true, createdAt: true },
+      }),
+      prisma.downloadEvent.findMany({
+        orderBy: { downloadedAt: "desc" },
+        take: 5,
+        select: { id: true, resourceTitle: true, downloadedAt: true },
+      }),
+    ]);
 
   return {
-    subjects: subjectTotal,
-    activeSubjects: subjectActive,
-    resources: resourceTotal,
-    activeResources: resourceActive,
-    notices: noticeTotal,
-    activeNotices: noticeActive,
-    placements,
-    internships,
-    downloads: downloadTotal,
+    ...counts,
     recentResources: recentResources.map((row) => ({
       id: row.id.toString(),
       title: row.title,
@@ -281,7 +297,6 @@ export async function courseSemesterStats(): Promise<
   }
 
   return [...map.values()].sort(
-    (a, b) =>
-      a.course.localeCompare(b.course) || a.semester - b.semester,
+    (a, b) => a.course.localeCompare(b.course) || a.semester - b.semester,
   );
 }

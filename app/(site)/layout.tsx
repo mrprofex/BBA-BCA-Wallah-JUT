@@ -1,6 +1,6 @@
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { loadSiteSettings } from "@/lib/config/site-settings";
+import { loadSiteSettings, socialValues } from "@/lib/config/site-settings";
 
 export default async function SiteLayout({
   children,
@@ -14,11 +14,7 @@ export default async function SiteLayout({
       <Header
         siteName={settings.siteName}
         announcement={settings.announcement}
-        social={{
-          whatsapp: settings.whatsapp,
-          instagram: settings.instagram,
-          telegram: settings.telegram,
-        }}
+        social={socialValues(settings)}
       />
       <main className="flex-1">{children}</main>
       <Footer siteName={settings.siteName} />

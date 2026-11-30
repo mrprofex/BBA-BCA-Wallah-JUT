@@ -1,18 +1,12 @@
 import { Icon } from "@/components/ui/Icon";
-import { socialPlatforms } from "@/lib/config/social";
-
-export type SocialLinks = {
-  whatsapp: string;
-  instagram: string;
-  telegram: string;
-};
+import { socialPlatforms, type SocialLinkMap } from "@/lib/config/social";
 
 export function AnnouncementBar({
   announcement,
   social,
 }: {
   announcement: string;
-  social: SocialLinks;
+  social: SocialLinkMap;
 }) {
   return (
     <div className="bg-slate-900 text-cream-100">

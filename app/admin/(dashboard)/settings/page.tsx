@@ -6,8 +6,9 @@ import {
   SubmitButton,
   inputClass,
 } from "@/components/admin/AdminUI";
-import { getAdminOverview } from "@/lib/data/admin";
+import { getRecordCounts } from "@/lib/data/admin";
 import { loadSiteSettings } from "@/lib/config/site-settings";
+import { socialPlatforms } from "@/lib/config/social";
 import { getParam, type SearchParams } from "@/lib/params";
 import { saveSettings } from "./actions";
 
@@ -39,14 +40,14 @@ export default async function AdminSettingsPage({
   let database = "Unavailable";
   let records = 0;
   try {
-    const overview = await getAdminOverview();
+    const counts = await getRecordCounts();
     database = "Connected (Neon PostgreSQL)";
     records =
-      overview.subjects +
-      overview.resources +
-      overview.notices +
-      overview.placements +
-      overview.internships;
+      counts.subjects +
+      counts.resources +
+      counts.notices +
+      counts.placements +
+      counts.internships;
   } catch {
     database = "Connection failed";
   }
@@ -110,38 +111,37 @@ export default async function AdminSettingsPage({
             </Field>
           </div>
 
-          <Field label="WhatsApp URL" htmlFor="whatsapp">
-            <input
-              id="whatsapp"
-              name="whatsapp"
-              maxLength={255}
-              defaultValue={settings.whatsapp}
-              placeholder="https://chat.whatsapp.com/..."
-              className={inputClass}
-            />
-          </Field>
-
-          <Field label="Instagram URL" htmlFor="instagram">
-            <input
-              id="instagram"
-              name="instagram"
-              maxLength={255}
-              defaultValue={settings.instagram}
-              placeholder="https://instagram.com/..."
-              className={inputClass}
-            />
-          </Field>
-
-          <Field label="Telegram URL" htmlFor="telegram">
-            <input
-              id="telegram"
-              name="telegram"
-              maxLength={255}
-              defaultValue={settings.telegram}
-              placeholder="https://t.me/..."
-              className={inputClass}
-            />
-          </Field>
+          <div className="sm:col-span-2">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
+              Social links
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {socialPlatforms.map((platform) => (
+                <Field
+                  key={platform.key}
+                  label={`${platform.label} URL`}
+                  htmlFor={platform.key}
+                >
+                  <input
+                    id={platform.key}
+                    name={platform.key}
+                    maxLength={255}
+                    defaultValue={settings[platform.key]}
+                    placeholder={
+                      platform.key === "whatsapp"
+                        ? "https://chat.whatsapp.com/..."
+                        : platform.key === "instagram"
+                          ? "https://instagram.com/..."
+                          : platform.key === "telegram"
+                            ? "https://t.me/..."
+                            : `https://${platform.key}.com/...`
+                    }
+                    className={inputClass}
+                  />
+                </Field>
+              ))}
+            </div>
+          </div>
 
           <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row sm:items-center sm:justify-end">
             <SubmitButton>Save settings</SubmitButton>
@@ -153,7 +153,8 @@ export default async function AdminSettingsPage({
         <InfoNote>
           Settings are stored in a local configuration file and override the
           environment defaults. Environment variables and database tables are
-          not modified.
+          not modified. Empty fields hide that platform&apos;s icon on the
+          public site.
         </InfoNote>
       </div>
 

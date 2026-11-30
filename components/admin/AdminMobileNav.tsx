@@ -1,0 +1,181 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Icon } from "@/components/ui/Icon";
+import { logout } from "@/app/admin/login/actions";
+import { ADMIN_NAV_GROUPS, isAdminNavActive } from "@/lib/admin/nav";
+
+function MenuIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+export function AdminMobileNav() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Open navigation menu"
+        aria-expanded={open}
+        className="grid h-10 w-10 place-items-center rounded-lg border border-cream-300 bg-white/80 text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-800 lg:hidden"
+      >
+        <MenuIcon />
+      </button>
+
+      <div
+        className={`fixed inset-0 z-[60] lg:hidden ${
+          open ? "" : "pointer-events-none"
+        }`}
+        aria-hidden={!open}
+      >
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Close navigation menu"
+          onClick={() => setOpen(false)}
+          className={`absolute inset-0 bg-slate-900/45 transition-opacity duration-200 motion-reduce:transition-none ${
+            open ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Admin navigation"
+          inert={!open}
+          className={`absolute inset-y-0 left-0 flex w-[86%] max-w-xs flex-col bg-cream-50 shadow-lift transition-transform duration-200 ease-out motion-reduce:transition-none ${
+            open ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-cream-200 px-4 py-3">
+            <div className="flex items-center gap-2">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-400 text-xs font-black text-slate-900">
+                BW
+              </span>
+              <div>
+                <p className="text-sm font-extrabold leading-tight text-slate-900">
+                  Admin Panel
+                </p>
+                <p className="text-xs font-medium text-slate-500">
+                  BBA/BCA Wallah
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close navigation menu"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-cream-300 bg-white/80 text-slate-600"
+            >
+              <CloseIcon />
+            </button>
+          </div>
+
+          <nav className="flex-1 overflow-y-auto px-3 pb-4">
+            {ADMIN_NAV_GROUPS.map((group) => (
+              <div key={group.title} className="mt-4">
+                <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                  {group.title}
+                </p>
+                <ul className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const active = isAdminNavActive(pathname, item.href);
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          prefetch
+                          onClick={() => setOpen(false)}
+                          className={`flex min-h-[44px] items-center gap-2.5 rounded-lg px-2.5 text-sm font-semibold transition-colors ${
+                            active
+                              ? "bg-brand-100 text-brand-800"
+                              : "text-slate-600 hover:bg-cream-200/60 hover:text-slate-900"
+                          }`}
+                        >
+                          <Icon name={item.icon} size={18} />
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </nav>
+
+          <div className="border-t border-cream-200 p-3">
+            <form action={logout}>
+              <button
+                type="submit"
+                className="flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
+              >
+                Logout
+              </button>
+            </form>
+            <Link
+              href="/"
+              prefetch
+              onClick={() => setOpen(false)}
+              className="flex min-h-[44px] items-center gap-2.5 rounded-lg px-2.5 text-sm font-semibold text-slate-500 hover:bg-cream-200/60"
+            >
+              ← View website
+            </Link>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

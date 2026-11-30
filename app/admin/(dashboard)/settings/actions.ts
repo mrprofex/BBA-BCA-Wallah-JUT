@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { FormError, messageOf, text } from "@/lib/admin/forms";
 import { saveSiteSettings } from "@/lib/config/site-settings";
+import { socialPlatforms } from "@/lib/config/social";
 
 const REDIRECT = "/admin/settings";
 
@@ -33,6 +34,15 @@ export async function saveSettings(formData: FormData): Promise<void> {
     });
     if (!siteName) throw new Error("Site name is required.");
 
+    const social: Record<string, string> = {};
+    for (const platform of socialPlatforms) {
+      social[platform.key] = optionalUrl(
+        formData,
+        platform.key,
+        `${platform.label} URL`,
+      );
+    }
+
     await saveSiteSettings({
       siteName,
       siteUrl: optionalUrl(formData, "siteUrl", "Site URL"),
@@ -41,9 +51,7 @@ export async function saveSettings(formData: FormData): Promise<void> {
           max: 200,
           label: "Announcement",
         }) ?? undefined,
-      whatsapp: optionalUrl(formData, "whatsapp", "WhatsApp URL"),
-      instagram: optionalUrl(formData, "instagram", "Instagram URL"),
-      telegram: optionalUrl(formData, "telegram", "Telegram URL"),
+      ...social,
     });
   } catch (cause) {
     error = messageOf(cause);
